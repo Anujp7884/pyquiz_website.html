@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyQuiz — Python Quiz App</title>
+<style>
+:root{
+  --bg:#07111f; --panel:#0d1b2d; --panel2:#10233a; --text:#eef6ff;
+  --muted:#9eb0c5; --accent:#66e3b4; --accent2:#6ea8ff; --danger:#ff7182;
+  --border:rgba(255,255,255,.09); --shadow:0 25px 70px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;
+  color:var(--text); background:
+  radial-gradient(circle at 15% 10%,rgba(102,227,180,.14),transparent 28%),
+  radial-gradient(circle at 85% 20%,rgba(110,168,255,.16),transparent 30%),var(--bg);
+  min-height:100vh;
+}
+.container{width:min(1120px,92%);margin:auto}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#06101c;font-weight:900}
+.nav-pill{border:1px solid var(--border);background:rgba(255,255,255,.04);padding:9px 14px;border-radius:999px;color:var(--muted);font-size:13px}
+.hero{padding:72px 0 55px;display:grid;grid-template-columns:1.15fr .85fr;gap:55px;align-items:center}
+.badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(102,227,180,.25);background:rgba(102,227,180,.07);color:var(--accent);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700}
+h1{font-size:clamp(44px,7vw,76px);line-height:.98;margin:18px 0 20px;letter-spacing:-3px}
+.gradient{background:linear-gradient(100deg,#fff,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:18px;line-height:1.7;color:var(--muted);max-width:650px}
+.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+button{border:0;cursor:pointer;font:inherit}
+.primary,.secondary{padding:13px 18px;border-radius:12px;font-weight:800}
+.primary{background:linear-gradient(135deg,var(--accent),#8cf2cf);color:#06111d}
+.secondary{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text)}
+.terminal{background:#06101c;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;transform:rotate(1deg)}
+.term-top{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#33465e}
+.term-body{padding:28px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;line-height:1.8;color:#b9cbe0}
+.green{color:var(--accent)} .blue{color:var(--accent2)} .pink{color:#ff9cb0}
+.section{padding:55px 0}
+.section-title{font-size:32px;margin:0 0 10px}
+.section-sub{color:var(--muted);margin:0 0 28px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(145deg,rgba(16,35,58,.86),rgba(10,25,42,.9));border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:0 15px 45px rgba(0,0,0,.18)}
+.icon{font-size:26px;margin-bottom:15px}.card h3{margin:0 0 8px}.card p{color:var(--muted);line-height:1.6;margin:0}
+.quiz-wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:18px}
+.stats{display:grid;gap:14px}.stat{padding:20px;border:1px solid var(--border);border-radius:18px;background:rgba(255,255,255,.035)}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:30px;margin-top:5px}
+.quiz{padding:28px}.quiz-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:20px}
+.progress{height:7px;background:#1b3048;border-radius:20px;overflow:hidden;margin:10px 0 25px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.3s}
+.question{font-size:23px;line-height:1.35;margin:12px 0 20px}
+.options{display:grid;gap:10px}.option{padding:15px;border:1px solid var(--border);background:rgba(255,255,255,.035);color:var(--text);border-radius:13px;text-align:left;transition:.2s}
+.option:hover{border-color:rgba(102,227,180,.5);transform:translateY(-1px)}.option.correct{background:rgba(102,227,180,.13);border-color:var(--accent)}.option.wrong{background:rgba(255,113,130,.1);border-color:var(--danger)}
+.feedback{min-height:28px;margin:16px 0;color:var(--muted);font-weight:600}.next{width:100%;display:none}
+select{background:#0a1829;color:var(--text);border:1px solid var(--border);padding:9px 11px;border-radius:10px}
+footer{padding:45px 0 55px;color:var(--muted);text-align:center;font-size:13px}
+@media(max-width:850px){.hero,.quiz-wrap{grid-template-columns:1fr}.features{grid-template-columns:1fr}.hero{padding-top:35px}h1{letter-spacing:-2px}.terminal{transform:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav>
+  <div class="logo"><div class="logo-mark">Py</div> PyQuiz</div>
+  <div class="nav-pill">Python • Interactive Demo</div>
+</nav>
+
+<section class="hero">
+  <div>
+    <span class="badge">● Built with Python fundamentals</span>
+    <h1>Learn Python.<br><span class="gradient">Track your score.</span></h1>
+    <p>A polished interactive showcase for a CLI-based Python quiz application — featuring dynamic questions, difficulty levels, instant feedback, score tracking, and reusable modular logic.</p>
+    <div class="actions">
+      <button class="primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Try the Quiz →</button>
+      <button class="secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Explore Features</button>
+    </div>
+  </div>
+  <div class="terminal">
+    <div class="term-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="term-body">
+      <div><span class="green">python</span> quiz_app.py</div><br>
+      <div>Welcome to <span class="blue">Python Quiz</span> 👋</div>
+      <div>Difficulty: <span class="green">medium</span></div>
+      <div>Question 03 / 10</div><br>
+      <div class="pink">What does len([1,2,3]) return?</div>
+      <div>› 1</div><div>› 2</div><div class="green">› 3</div><div>› Error</div><br>
+      <div>Correct! +10 points</div>
+      <div>Score: <span class="green">30</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <h2 class="section-title">What the project delivers</h2>
+  <p class="section-sub">The original project requirements, turned into a clean product experience.</p>
+  <div class="features">
+    <div class="card"><div class="icon">⚡</div><h3>Real-time scoring</h3><p>Scores update immediately after every answer, with clear feedback so users always know how they are performing.</p></div>
+    <div class="card"><div class="icon">🧠</div><h3>Dynamic question bank</h3><p>Questions can be organized in lists and dictionaries, with difficulty levels that make the quiz easy to customize.</p></div>
+    <div class="card"><div class="icon">🧩</div><h3>Modular & reusable</h3><p>Functions, loops, conditionals and structured data keep the underlying application readable and maintainable.</p></div>
+    <div class="card"><div class="icon">🛡️</div><h3>Error handling</h3><p>Input validation and testing help the application respond reliably to unexpected answers and edge cases.</p></div>
+    <div class="card"><div class="icon">📊</div><h3>Progress feedback</h3><p>Question progress and score visibility make the experience feel immediate, focused and easy to follow.</p></div>
+    <div class="card"><div class="icon">🐍</div><h3>Python fundamentals</h3><p>A practical project demonstrating functions, loops, conditionals, lists and dictionaries in one application.</p></div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <h2 class="section-title">Interactive quiz demo</h2>
+  <p class="section-sub">A browser version of the same idea. Pick a difficulty and test yourself.</p>
+  <div class="quiz-wrap">
+    <div class="stats">
+      <div class="stat"><small>Current score</small><strong id="score">0</strong></div>
+      <div class="stat"><small>Correct answers</small><strong id="correct">0 / 0</strong></div>
+      <div class="stat"><small>Difficulty</small><strong id="levelText">Mixed</strong></div>
+    </div>
+    <div class="card quiz">
+      <div class="quiz-head"><strong id="counter">Question 1 / 8</strong>
+        <select id="difficulty" onchange="restart()"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="primary next" id="next" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+</section>
+
+<footer>PyQuiz • Python Quiz App with Score Tracking • Built as a project showcase</footer>
+</div>
+
+<script>
+const bank=[
+ {d:"easy",q:"Which keyword is used to define a function in Python?",a:["func","def","function","define"],c:1},
+ {d:"easy",q:"What data type is [1, 2, 3]?",a:["Tuple","Dictionary","List","Set"],c:2},
+ {d:"easy",q:"What does len([1,2,3]) return?",a:["1","2","3","Error"],c:2},
+ {d:"medium",q:"Which loop is commonly used to iterate over a list?",a:["repeat","for","loop","iterate"],c:1},
+ {d:"medium",q:"Which structure stores key-value pairs?",a:["List","Tuple","Dictionary","String"],c:2},
+ {d:"medium",q:"What does an if statement primarily control?",a:["Program flow","File size","Memory only","Package installs"],c:0},
+ {d:"hard",q:"Which keyword exits a loop immediately?",a:["stop","exit","break","return"],c:2},
+ {d:"hard",q:"What is the result of 3 // 2 in Python?",a:["1.5","1","2","0"],c:1}
+];
+let questions=[], index=0, score=0, correct=0, answered=false;
+function restart(){
+ const level=document.getElementById("difficulty").value;
+ questions=(level==="mixed"?[...bank]:bank.filter(x=>x.d===level)).sort(()=>Math.random()-.5);
+ index=0;score=0;correct=0;document.getElementById("levelText").textContent=level[0].toUpperCase()+level.slice(1);
+ render();
+}
+function render(){
+ answered=false;
+ const x=questions[index];
+ document.getElementById("counter").textContent=`Question ${index+1} / ${questions.length}`;
+ document.getElementById("question").textContent=x.q;
+ document.getElementById("score").textContent=score;
+ document.getElementById("correct").textContent=`${correct} / ${index}`;
+ document.getElementById("bar").style.width=((index)/questions.length*100)+"%";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").style.display="none";
+ document.getElementById("options").innerHTML=x.a.map((o,i)=>`<button class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join("");
+}
+function answer(i){
+ if(answered)return; answered=true;
+ const x=questions[index], buttons=[...document.querySelectorAll(".option")];
+ buttons.forEach((b,n)=>{if(n===x.c)b.classList.add("correct");if(n===i&&i!==x.c)b.classList.add("wrong")});
+ if(i===x.c){score+=10;correct++;document.getElementById("feedback").textContent="✓ Correct! +10 points";}
+ else document.getElementById("feedback").textContent=`Not quite — the correct answer is ${x.a[x.c]}.`;
+ document.getElementById("score").textContent=score;
+ document.getElementById("correct").textContent=`${correct} / ${index+1}`;
+ document.getElementById("bar").style.width=((index+1)/questions.length*100)+"%";
+ const next=document.getElementById("next");next.style.display="block";
+ next.textContent=index===questions.length-1?"See Result →":"Next Question →";
+}
+function nextQuestion(){
+ if(index===questions.length-1){
+   const pct=Math.round(correct/questions.length*100);
+   document.getElementById("question").textContent=`Quiz complete! You scored ${score} points (${pct}%).`;
+   document.getElementById("options").innerHTML="";
+   document.getElementById("feedback").textContent=pct>=80?"Excellent Python fundamentals! 🐍":pct>=50?"Nice work — keep practicing!":"Good start — run it again and improve your score!";
+   document.getElementById("next").textContent="Restart Quiz ↻";document.getElementById("next").onclick=restart;
+   return;
+ }
+ index++;render();
+}
+restart();
+</script>
+</body>
+</html>
